@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entrenamientos</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --border: #e2e2de;
+    --border-strong: #c8c8c2;
+    --text: #1a1a18;
+    --text-muted: #6b6b66;
+    --text-hint: #a0a09a;
+    --green-bg: #e1f5ee;
+    --green-border: #5dcaa5;
+    --green-text: #085041;
+    --amber-bg: #faeeda;
+    --amber-text: #854f0b;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 10px;
+  }
+
+  header .ball { font-size: 22px; }
+  header h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+  header span { font-size: 13px; color: var(--text-muted); margin-left: auto; }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+  }
+
+  .tab {
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    user-select: none;
+    transition: color 0.15s;
+  }
+
+  .tab.active { color: var(--text); border-bottom-color: #1a1a18; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .content { max-width: 780px; margin: 0 auto; padding: 1.5rem; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-hint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .day-header {
+    display: grid;
+    grid-template-columns: 1fr 200px 36px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .day-header span { font-size: 11px; color: var(--text-hint); font-weight: 500; }
+  .day-header .days-label { display: flex; gap: 6px; }
+  .day-header .days-label span { width: 36px; text-align: center; }
+
+  .player-row {
+    display: grid;
+    grid-template-columns: 1fr 200px 36px;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+
+  .player-row:last-of-type { border-bottom: none; }
+  .player-row:hover { background: #fafaf8; }
+
+  .player-info { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .player-name-text { font-size: 14px; font-weight: 500; }
+
+  .day-toggles { display: flex; gap: 6px; }
+
+  .day-btn {
+    width: 36px; height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .day-btn.on {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green-text);
+  }
+
+  .day-btn:hover:not(.on) { background: #ececea; }
+
+  .del-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-hint); font-size: 18px;
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+
+  .del-btn:hover { background: #fce8e8; color: #a32d2d; }
+
+  .add-row {
+    display: flex; gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: #fafaf8;
+  }
+
+  .add-row input {
+    flex: 1;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-row input:focus { border-color: var(--border-strong); }
+  .add-row input::placeholder { color: var(--text-hint); }
+
+  .add-btn {
+    height: 38px; padding: 0 16px;
+    font-size: 14px; font-weight: 500;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  .week-nav {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+
+  .nav-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+
+  .nav-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  .week-label {
+    flex: 1; text-align: center;
+    font-size: 15px; font-weight: 600;
+    color: var(--text);
+  }
+
+  .today-btn {
+    font-size: 12px; font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .today-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+  /* Calendario semanal */
+  .cal-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .cal-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .cal-table th {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: #fafaf8;
+    vertical-align: top;
+  }
+
+  .cal-table th:first-child {
+    width: 120px;
+    text-align: left;
+    padding-left: 14px;
+  }
+
+  .cal-table th:last-child { border-right: none; }
+
+  .th-day { font-size: 13px; font-weight: 600; color: var(--text); display: block; }
+  .th-date { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+  .th-count {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--green-bg);
+    color: var(--green-text);
+  }
+  .th-count.low { background: var(--amber-bg); color: var(--amber-text); }
+  .th-count.zero { background: #f1efeb; color: var(--text-hint); }
+  .th-today { border-bottom: 2px solid var(--green-border) !important; }
+  .th-today .th-day { color: var(--green-text); }
+
+  .cal-table td {
+    padding: 0;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    vertical-align: middle;
+    text-align: center;
+    height: 40px;
+  }
+
+  .cal-table td:first-child {
+    text-align: left;
+    padding: 0 14px;
+    background: #fafaf8;
+  }
+
+  .cal-table td:last-child { border-right: none; }
+  .cal-table tr:last-child td { border-bottom: none; }
+
+  .player-label {
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .av-sm {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .player-label-name { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  .cell-yes {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    border: 1.5px solid var(--green-border);
+    margin: auto;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: var(--green-text);
+  }
+
+  .cell-no {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #f1efeb;
+    margin: auto;
+  }
+
+  .col-today { background: #f7fdf9; }
+
+  .empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text-hint); font-size: 14px;
+  }
+
+  @media (max-width: 540px) {
+    .content { padding: 1rem; }
+    .day-header, .player-row { grid-template-columns: 1fr auto 32px; gap: 6px; }
+    .day-btn { width: 30px; height: 30px; font-size: 11px; }
+    .day-toggles { gap: 4px; }
+    .sessions-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="ball">⚽</span>
+  <h1>Entrenamientos</h1>
+  <span id="player-count"></span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('jugadores')">Jugadores</div>
+  <div class="tab" onclick="switchTab('semana')">Semana</div>
+</div>
+
+<div class="content">
+
+  <div id="tab-jugadores">
+    <div class="section-label">Disponibilidad habitual</div>
+    <div class="card">
+      <div class="day-header">
+        <span>Jugador</span>
+        <div class="days-label">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span>
+        </div>
+        <span></span>
+      </div>
+      <div id="players-list"></div>
+      <div class="add-row">
+        <input type="text" id="new-name" placeholder="Nombre del jugador..." maxlength="30"
+          onkeydown="if(event.key==='Enter')addPlayer()" />
+        <button class="add-btn" onclick="addPlayer()">+ Añadir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-semana" style="display:none;">
+    <div class="week-nav">
+      <button class="nav-btn" onclick="changeWeek(-1)" title="Semana anterior">&#8249;</button>
+      <span class="week-label" id="week-label"></span>
+      <button class="today-btn" onclick="weekOffset=0;renderWeek()">Hoy</button>
+      <button class="nav-btn" onclick="changeWeek(1)" title="Semana siguiente">&#8250;</button>
+    </div>
+    <div class="section-label">Quién viene esta semana</div>
+    <div class="cal-wrap" id="cal-wrap"></div>
+  </div>
+
+</div>
+
+<script>
+const DAYS = ['L','M','X','J','V'];
+const DAY_NAMES = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const AVATARS = [
+  {bg:'#e6f1fb',c:'#0c447c'},{bg:'#e1f5ee',c:'#085041'},
+  {bg:'#eeedfe',c:'#3c3489'},{bg:'#faece7',c:'#712b13'},
+  {bg:'#faeeda',c:'#633806'},{bg:'#fbeaf0',c:'#72243e'},
+  {bg:'#eaf3de',c:'#27500a'},{bg:'#fcebeb',c:'#791f1f'},
+];
+
+let players = [];
+let weekOffset = 0;
+
+function load() {
+  try {
+    const d = localStorage.getItem('futbol_v2');
+    if (d) players = JSON.parse(d);
+  } catch(e) {}
+}
+
+function save() {
+  try { localStorage.setItem('futbol_v2', JSON.stringify(players)); } catch(e) {}
+}
+
+function initials(name) {
+  return name.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+}
+
+function renderPlayers() {
+  const el = document.getElementById('players-list');
+  document.getElementById('player-count').textContent = players.length + ' jugadores';
+
+  if (!players.length) {
+    el.innerHTML = '<div class="empty-state">Añade jugadores para empezar</div>';
+    return;
+  }
+
+  el.innerHTML = players.map((p, i) => {
+    const av = AVATARS[i % AVATARS.length];
+    const days = DAYS.map((d, di) =>
+      `<button class="day-btn${p.avail[di]?' on':''}" onclick="toggleDay(${p.id},${di})" title="${DAY_NAMES[di]}">${d}</button>`
+    ).join('');
+    return `
+      <div class="player-row">
+        <div class="player-info">
+          <div class="avatar" style="background:${av.bg};color:${av.c};">${initials(p.name)}</div>
+          <span class="player-name-text">${p.name}</span>
+        </div>
+        <div class="day-toggles">${days}</div>
+        <button class="del-btn" onclick="deletePlayer(${p.id})" title="Eliminar">×</button>
+      </div>`;
+  }).join('');
+}
+
+function toggleDay(id, di) {
+  const p = players.find(x => x.id === id);
+  if (!p) return;
+  p.avail[di] = !p.avail[di];
+  save(); renderPlayers();
+}
+
+function deletePlayer(id) {
+  if (!confirm('¿Eliminar este jugador?')) return;
+  players = players.filter(x => x.id !== id);
+  save(); renderPlayers();
+  if (document.getElementById('tab-semana').style.display !== 'none') renderWeek();
+}
+
+function addPlayer() {
+  const input = document.getElementById('new-name');
+  const name = input.value.trim();
+  if (!name) return;
+  players.push({ id: Date.now(), name, avail: [false,false,false,false,false] });
+  input.value = '';
+  save(); renderPlayers();
+}
+
+function getWeekDates(offset) {
+  const now = new Date();
+  const dow = now.getDay() || 7;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - dow + 1 + offset * 7);
+  return Array.from({length:5}, (_, i) => {
+    const d = new Date(mon); d.setDate(mon.getDate() + i); return d;
+  });
+}
+
+function fmt(d) { return d.getDate() + '/' + (d.getMonth()+1); }
+
+function isToday(d) {
+  const t = new Date();
+  return d.getDate()===t.getDate() && d.getMonth()===t.getMonth() && d.getFullYear()===t.getFullYear();
+}
+
+function renderWeek() {
+  const dates = getWeekDates(weekOffset);
+  document.getElementById('week-label').textContent =
+    'Semana del ' + fmt(dates[0]) + ' al ' + fmt(dates[4]);
+
+  const wrap = document.getElementById('cal-wrap');
+  if (!players.length) {
+    wrap.innerHTML = '<div class="empty-state">Primero añade jugadores en la pestaña "Jugadores"</div>';
+    return;
+  }
+
+  const counts = DAYS.map((_, di) => players.filter(p => p.avail[di]).length);
+
+  // Cabecera
+  let thead = '<tr><th><span style="font-size:11px;color:var(--text-hint);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">Jugador</span></th>';
+  DAYS.forEach((_, di) => {
+    const today = isToday(dates[di]);
+    const c = counts[di];
+    const bc = c === 0 ? 'zero' : c < 7 ? 'low' : '';
+    thead += `<th class="${today ? 'th-today' : ''}">
+      <span class="th-day">${DAY_NAMES[di]}</span>
+      <span class="th-date">${fmt(dates[di])}${today ? ' · hoy' : ''}</span>
+      <span class="th-count ${bc}">${c}</span>
+    </th>`;
+  });
+  thead += '</tr>';
+
+  // Filas de jugadores
+  let tbody = '';
+  players.forEach((p, i) => {
+    const av = AVATARS[i % AVATARS.length];
+    let row = `<tr>
+      <td>
+        <div class="player-label">
+          <div class="av-sm" style="background:${av.bg};color:${av.c};">${initials(p.name)}</div>
+          <span class="player-label-name">${p.name}</span>
+        </div>
+      </td>`;
+    DAYS.forEach((_, di) => {
+      const today = isToday(dates[di]);
+      const yes = p.avail[di];
+      row += `<td class="${today ? 'col-today' : ''}">
+        ${yes
+          ? '<div class="cell-yes">✓</div>'
+          : '<div class="cell-no"></div>'}
+      </td>`;
+    });
+    row += '</tr>';
+    tbody += row;
+  });
+
+  wrap.innerHTML = `<table class="cal-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table>`;
+}
+
+function changeWeek(dir) { weekOffset += dir; renderWeek(); }
+
+function switchTab(tab) {
+  document.getElementById('tab-jugadores').style.display = tab==='jugadores' ? '' : 'none';
+  document.getElementById('tab-semana').style.display = tab==='semana' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', (i===0&&tab==='jugadores')||(i===1&&tab==='semana'));
+  });
+  if (tab === 'semana') renderWeek();
+}
+
+load();
+renderPlayers();
+</script>
+</body>
+</html>
